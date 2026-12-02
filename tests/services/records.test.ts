@@ -143,3 +143,37 @@ describe('records service', () => {
     expect(result[0]?.metric).toBe('distance');
   });
 });
+
+test('measurement records use authenticated year-only and lifetime requests', async () => {
+  useUserStore().setToken('test-token');
+  const fetchMock = mock(async () =>
+    jsonResponse({
+      data: {
+        exercise_weight: [
+          {
+            metric: 'exercise_weight',
+            rank: 1,
+            scope: 'yearly',
+            measured_at: '2026-01-01T00:00:00Z',
+            value: 0,
+            source: 'manual',
+            measurement_id: 'm',
+          },
+        ],
+      },
+    })
+  );
+  globalThis.fetch = stubFetch(fetchMock);
+  const { fetchMeasurementRecords } = await import('../../src/services/records');
+  const result = await fetchMeasurementRecords(2026);
+  expect(result.data.exercise_weight?.[0]?.value).toBe(0);
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    `${import.meta.env.VITE_API_BASE_URL}/highlights/measurements?year=2026`,
+    { method: 'GET', headers: { Authorization: 'Bearer test-token' } }
+  );
+  await fetchMeasurementRecords(null);
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    `${import.meta.env.VITE_API_BASE_URL}/highlights/measurements`,
+    { method: 'GET', headers: { Authorization: 'Bearer test-token' } }
+  );
+});

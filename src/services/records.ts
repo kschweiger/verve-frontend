@@ -1,5 +1,9 @@
 import { responseError, getAuthHeaders } from './authHeaders';
-import type { ActivityHighlightPublic, HighlightMetric } from '../types/api';
+import type {
+  ActivityHighlightPublic,
+  HighlightMetric,
+  MeasurementRecordsResponse,
+} from '../types/api';
 
 export type { HighlightMetric, HighlightTimeScope } from '../types/api';
 export type ActivityHighlight = Omit<ActivityHighlightPublic, 'year' | 'track_id'> & {
@@ -53,4 +57,17 @@ export async function fetchRecordsOverview(
   const responseData: { data: Partial<Record<HighlightMetric, ActivityHighlightPublic[]>> } =
     await response.json();
   return mapHighlightsByMetricResponse(responseData);
+}
+
+export async function fetchMeasurementRecords(
+  year: number | null
+): Promise<MeasurementRecordsResponse> {
+  const query = year === null ? '' : `?${new URLSearchParams({ year: String(year) })}`;
+  const response = await fetch(
+    `${import.meta.env.VITE_API_BASE_URL}/highlights/measurements${query}`,
+    { method: 'GET', headers: getAuthHeaders() }
+  );
+  if (!response.ok) throw await responseError(response, 'Failed to fetch measurement records.');
+  const data: MeasurementRecordsResponse = await response.json();
+  return data;
 }

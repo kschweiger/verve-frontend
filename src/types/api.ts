@@ -329,3 +329,15 @@ export interface ExerciseWeightMeasurementUpdate {
 export interface ExerciseWeightMeasurementPublic extends ExerciseWeightMeasurementCreate {
   id: string;
 }
+
+export type MeasurementRecord = {
+  metric: MeasurementKind;
+  rank: number;
+  scope: HighlightTimeScope;
+  year?: number | null;
+  exercise_id?: string | null;
+} & MeasurementPoint;
+
+export interface MeasurementRecordsResponse {
+  data: Record<string, MeasurementRecord[]>;
+}

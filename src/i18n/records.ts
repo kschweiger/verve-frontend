@@ -2,6 +2,23 @@ import { de as deHighlights, en as enHighlights } from './activityHighlights';
 
 export const en = {
   trophyCase: 'Trophy case',
+  tabsLabel: 'Record category',
+  tabActivities: 'Activities',
+  tabMeasurements: 'Measurements',
+  measurements: {
+    title: 'Measurement records',
+    group: 'Measurement',
+    loading: 'Loading measurement records…',
+    error: 'Could not load measurement records.',
+    retry: 'Try again',
+    empty: 'No measurement records found.',
+    unsupportedYear: 'Measurement records are available for years 2000–9998.',
+    unassignedOne: '1 exercise record could not be assigned to an exercise.',
+    unassignedMany: '{count} exercise records could not be assigned to an exercise.',
+    exerciseFallback: 'Exercise {id}',
+    dateUnavailable: 'Date unavailable',
+    dateLoading: 'Loading date…',
+  },
   scope: 'Record scope',
   yearly: enHighlights.yearly,
   lifetime: 'Lifetime',
@@ -43,6 +60,23 @@ export const en = {
 
 export const de = {
   trophyCase: 'Trophäensammlung',
+  tabsLabel: 'Bestleistungskategorie',
+  tabActivities: 'Aktivitäten',
+  tabMeasurements: 'Messwerte',
+  measurements: {
+    title: 'Messwert-Bestleistungen',
+    group: 'Messwert',
+    loading: 'Messwert-Bestleistungen werden geladen…',
+    error: 'Messwert-Bestleistungen konnten nicht geladen werden.',
+    retry: 'Erneut versuchen',
+    empty: 'Keine Messwert-Bestleistungen gefunden.',
+    unsupportedYear: 'Messwert-Bestleistungen sind für die Jahre 2000–9998 verfügbar.',
+    unassignedOne: 'Eine Übungsbestleistung konnte keiner Übung zugeordnet werden.',
+    unassignedMany: '{count} Übungsbestleistungen konnten keiner Übung zugeordnet werden.',
+    exerciseFallback: 'Übung {id}',
+    dateUnavailable: 'Datum nicht verfügbar',
+    dateLoading: 'Datum wird geladen…',
+  },
   scope: 'Zeitraum der Bestleistungen',
   yearly: deHighlights.yearly,
   lifetime: deHighlights.lifetime,
@@ -65,7 +99,8 @@ export const de = {
   loadingTrophies: 'Trophäensammlung wird geladen...',
   emptyFilter: 'Für diesen Filter wurden keine Bestleistungen gefunden.',
   empty: 'Keine Bestleistungen gefunden',
-  tryAnotherFilter: 'Wähle ein anderes Jahr, einen anderen Zeitraum oder einen anderen Aktivitätstyp.',
+  tryAnotherFilter:
+    'Wähle ein anderes Jahr, einen anderen Zeitraum oder einen anderen Aktivitätstyp.',
   errors: {
     chooseType: 'Wähle einen Aktivitätstyp, um Bestleistungen zu sehen.',
     load: 'Bestleistungen konnten nicht geladen werden.',
