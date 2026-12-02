@@ -1327,3 +1327,110 @@ test('history chart uses exact chronological endpoints for irregular timestamps'
   expect(chartProps?.options?.scales.x.min).toBeUndefined();
   expect(chartProps?.options?.scales.x.max).toBeUndefined();
 });
+
+test('creates the first cycling FTP measurement from an empty overview', async () => {
+  const writes: unknown[] = [];
+  globalThis.fetch = stubFetch(
+    mock(async (input, init) => {
+      const url = String(input);
+      if (init?.method === 'POST') {
+        writes.push(JSON.parse(String(init.body)));
+        return Response.json(
+          { id: 'm', kind: 'cycling_ftp', measured_at: '2024-01-15T12:00:00.000Z', value: 215 },
+          { status: 201 }
+        );
+      }
+      if (url.includes('/overview') || url.includes('/exercises'))
+        return Response.json({ data: [] });
+      return Response.json({
+        settings: {
+          default_type_id: 1,
+          defautl_sub_type_id: null,
+          timezone: 'Europe/Berlin',
+          locale: 'en',
+        },
+      });
+    })
+  );
+  const view = mount();
+  await flush();
+  const add = view
+    .all(view.root)
+    .find((node) => node.props['aria-label'] === 'Add measurement for Cycling FTP');
+  expect(add).toBeDefined();
+  (add?.props.onClick as (() => void) | undefined)?.();
+  await nextTick();
+  expect(view.content()).toContain('Value (W)');
+  const time = view.all(view.root).find((node) => node.props.type === 'datetime-local')!;
+  const value = view.all(view.root).find((node) => node.props.type === 'number')!;
+  time.value = '2024-01-15T13:00';
+  time.listeners.input?.({ target: time } as unknown as Event);
+  value.value = '215';
+  value.listeners.input?.({ target: value } as unknown as Event);
+  await nextTick();
+  (
+    view.all(view.root).find((node) => node.tag === 'form')?.props.onSubmit as (e: {
+      preventDefault: () => void;
+    }) => void
+  )({ preventDefault() {} });
+  await flush();
+  expect(writes).toEqual([
+    { kind: 'cycling_ftp', measured_at: '2024-01-15T12:00:00.000Z', value: 215 },
+  ]);
+  expect(view.router.currentRoute.value.name).toBe('progress');
+});
+
+test('deleting the last manual point refreshes to an empty detail and overview', async () => {
+  let deleted = false;
+  const point = {
+    measured_at: '2026-01-01T10:00:00Z',
+    value: 70,
+    source: 'manual',
+    measurement_id: 'm',
+  };
+  globalThis.fetch = stubFetch(
+    mock(async (input, init) => {
+      const url = String(input);
+      if (init?.method === 'DELETE') {
+        deleted = true;
+        return new Response(null, { status: 204 });
+      }
+      if (url.includes('/history'))
+        return Response.json({ direction: 'lower', data: deleted ? [] : [point] });
+      if (url.includes('/overview'))
+        return Response.json({
+          data: deleted ? [] : [{ kind: 'body_weight', direction: 'lower', latest: point }],
+        });
+      if (url.includes('/exercises')) return Response.json({ data: [] });
+      return Response.json({
+        settings: { default_type_id: 1, defautl_sub_type_id: null, timezone: 'UTC', locale: 'en' },
+      });
+    })
+  );
+  const view = mount();
+  await flush();
+  await view.router.push({ name: 'progress-personal', params: { kind: 'body_weight' } });
+  await flush();
+  const click = (node: Element | undefined) =>
+    (node?.props.onClick as (() => void) | undefined)?.();
+  click(view.all(view.root).find((node) => node.tag === 'button' && node.text === 'Delete'));
+  await nextTick();
+  const buttons = view
+    .all(view.root)
+    .filter((node) => node.tag === 'button' && node.text === 'Delete');
+  click(buttons[buttons.length - 1]);
+  await flush();
+  expect(view.content()).toContain('No measurements yet.');
+  expect(view.content()).not.toContain('70 kg');
+  expect(view.all(view.root).some((node) => node.tag === 'canvas')).toBe(false);
+  expect(view.content()).not.toContain('Delete this measurement?');
+  await view.router.push({ name: 'progress' });
+  await flush();
+  expect(view.content()).toContain('Body weight');
+  expect(view.content()).not.toContain('70 kg');
+  expect(
+    view
+      .all(view.root)
+      .some((node) => node.props['aria-label'] === 'Add measurement for Body weight')
+  ).toBe(true);
+});
