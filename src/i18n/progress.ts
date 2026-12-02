@@ -19,6 +19,15 @@ export const en = {
   fallback: 'Exercise {id}',
   back: 'Back to progress',
   latest: 'Latest measurement',
+  history: 'History',
+  historyLoading: 'Loading history…',
+  historyError: 'Could not load history.',
+  chartLabel: 'Measurement history chart',
+  historyKeyboardHelp: 'Use left and right arrow keys to inspect measurements.',
+  sourceManual: 'Manual',
+  sourceActivity: 'Activity',
+  trainingExplanation:
+    'Training points show the maximum weight for this exercise in each activity.',
 };
 export const de = {
   title: 'Fortschritt',
@@ -41,4 +50,12 @@ export const de = {
   fallback: 'Übung {id}',
   back: 'Zurück zum Fortschritt',
   latest: 'Letzter Messwert',
+  history: 'Verlauf',
+  historyLoading: 'Verlauf wird geladen…',
+  historyError: 'Verlauf konnte nicht geladen werden.',
+  chartLabel: 'Diagramm des Messwertverlaufs',
+  historyKeyboardHelp: 'Mit den Pfeiltasten nach links und rechts Messwerte ansehen.',
+  sourceManual: 'Manuell',
+  sourceActivity: 'Aktivität',
+  trainingExplanation: 'Trainingspunkte zeigen das höchste Gewicht dieser Übung je Aktivität.',
 };
