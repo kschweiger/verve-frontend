@@ -42,14 +42,40 @@ const chartData = computed<ChartData<'line', { x: number; y: number }[]>>(() => 
 const options = computed<ChartOptions<'line'>>(() => {
   let earliest = Infinity;
   let latest = -Infinity;
+  let minValue = Infinity;
+  let maxValue = -Infinity;
   for (const point of chartData.value.datasets[0]?.data ?? []) {
     earliest = Math.min(earliest, point.x);
     latest = Math.max(latest, point.x);
+    minValue = Math.min(minValue, point.y);
+    maxValue = Math.max(maxValue, point.y);
   }
   const sameInstant = earliest === latest;
   const span = latest - earliest;
   const timeZone = props.timezone;
   const language = locale.value;
+  const numberFormatter = new Intl.NumberFormat(language, { maximumSignificantDigits: 21 });
+  const tickFormatterValue =
+    props.unit === 'kg'
+      ? new Intl.NumberFormat(language, { maximumFractionDigits: 1 })
+      : numberFormatter;
+  const yAxis = {
+    type: 'linear' as const,
+    title: { display: true, text: props.unit },
+    ...(props.unit === 'kg' && maxValue - minValue < 0.1
+      ? {
+          suggestedMin:
+            minValue >= 0
+              ? Math.max(0, Math.floor(minValue * 10) / 10 - 0.1)
+              : Math.floor(minValue * 10) / 10 - 0.1,
+          suggestedMax: Math.ceil(maxValue * 10) / 10 + 0.1,
+        }
+      : {}),
+    ticks: {
+      ...(props.unit === 'kg' ? { precision: 1 } : {}),
+      callback: (tick: string | number) => tickFormatterValue.format(Number(tick)),
+    },
+  };
   const dateOptions: Intl.DateTimeFormatOptions =
     span <= 86400000
       ? {
@@ -76,12 +102,19 @@ const options = computed<ChartOptions<'line'>>(() => {
       animation: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { type: 'linear', ticks: { callback: () => t('progress.dateUnavailable') } },
-        y: { type: 'linear', title: { display: true, text: props.unit } },
+        x: {
+          type: 'linear',
+          bounds: 'data',
+          ...(sameInstant ? { min: earliest - 3600000, max: latest + 3600000 } : {}),
+          ticks: { callback: () => t('progress.dateUnavailable'), maxTicksLimit: 6 },
+        },
+        y:
+          props.unit === 'kg'
+            ? yAxis
+            : { type: 'linear', title: { display: true, text: props.unit } },
       },
     };
   }
-  const numberFormatter = new Intl.NumberFormat(language, { maximumSignificantDigits: 21 });
   return {
     responsive: true,
     maintainAspectRatio: false,
@@ -99,14 +132,11 @@ const options = computed<ChartOptions<'line'>>(() => {
     scales: {
       x: {
         type: 'linear',
+        bounds: 'data',
         ...(sameInstant ? { min: earliest - 3600000, max: latest + 3600000 } : {}),
         ticks: { callback: (tick) => tickFormatter.format(Number(tick)), maxTicksLimit: 6 },
       },
-      y: {
-        type: 'linear',
-        title: { display: true, text: props.unit },
-        ticks: { callback: (tick) => numberFormatter.format(Number(tick)) },
-      },
+      y: yAxis,
     },
     plugins: {
       legend: { display: false },

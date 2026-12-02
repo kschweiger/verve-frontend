@@ -18,6 +18,7 @@ const clientRenderPaths = new Set([
   'views/WorkoutPlanView.vue',
   'views/ProgressView.vue',
   'components/ProgressHistoryChart.vue',
+  'components/MeasurementForm.vue',
 ].map((path) => resolve(sourceRoot, path)));
 
 plugin({
