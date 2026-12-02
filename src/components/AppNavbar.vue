@@ -14,6 +14,8 @@ const route = useRoute();
 const isMobileMenuOpen = ref(false);
 const accountButton = ref<HTMLButtonElement | null>(null);
 const planningButton = ref<HTMLButtonElement | null>(null);
+const statisticsButton = ref<HTMLButtonElement | null>(null);
+function closeStatistics() { activeMenu.value = null; statisticsButton.value?.focus(); }
 
 function closePlanning() {
   activeMenu.value = null;
@@ -170,21 +172,21 @@ const toggleMenu = (menu: string) => {
               </div>
 
               <!-- Statistics Dropdown -->
-              <div class="relative" @mouseenter="openMenu('statistics')" @mouseleave="closeMenu"
-                @click="toggleMenu('statistics')">
-                <span class="cursor-pointer hover:text-verve-brown flex items-center py-2"
+              <div class="relative" @focusout="leavePlanning" @keydown.esc="closeStatistics">
+                <button ref="statisticsButton" type="button" @click="toggleMenu('statistics')" aria-controls="statistics-menu" :aria-expanded="activeMenu === 'statistics'" class="cursor-pointer hover:text-verve-brown flex items-center py-2 focus-visible:outline-2 focus-visible:outline-verve-brown"
                   :class="{ 'text-verve-brown': activeMenu === 'statistics' }">
                   {{ t('navigation.statistics') }}
                   <span class="ml-1 text-[10px] transition-transform duration-200"
                     :class="{ 'rotate-180': activeMenu === 'statistics' }">▼</span>
-                </span>
+                </button>
 
                 <transition enter-active-class="transition ease-out duration-100"
                   enter-from-class="opacity-0 translate-y-1" enter-to-class="opacity-100 translate-y-0"
                   leave-active-class="transition ease-in duration-75" leave-from-class="opacity-100 translate-y-0"
                   leave-to-class="opacity-0 translate-y-1">
-                  <div v-show="activeMenu === 'statistics'"
+                  <div id="statistics-menu" v-show="activeMenu === 'statistics'"
                     class="absolute left-0 mt-0 w-40 bg-white shadow-xl rounded-xl py-2 z-50 border border-verve-medium/20">
+                    <router-link to="/progress" @click="activeMenu = null" class="block px-4 py-2 hover:bg-verve-light text-verve-brown/80 focus-visible:outline-2 focus-visible:outline-verve-brown">{{ t('navigation.progress') }}</router-link>
                     <router-link to="/records"
                       class="block px-4 py-2 hover:bg-verve-light text-verve-brown/80 hover:text-verve-brown">
                       {{ t('navigation.records') }}
@@ -313,6 +315,7 @@ const toggleMenu = (menu: string) => {
               class="block pl-6 pr-3 py-2 text-sm font-medium text-verve-brown hover:bg-verve-light">{{ t('navigation.locations') }}</router-link>
 
             <div class="px-3 py-2 text-xs font-bold text-verve-brown/40 uppercase tracking-wider mt-2">{{ t('navigation.statistics') }}</div>
+            <router-link to="/progress" @click="isMobileMenuOpen = false" class="block pl-6 pr-3 py-2 text-sm font-medium text-verve-brown hover:bg-verve-light focus-visible:outline-2 focus-visible:outline-verve-brown">{{ t('navigation.progress') }}</router-link>
             <router-link to="/records"
               class="block pl-6 pr-3 py-2 text-sm font-medium text-verve-brown hover:bg-verve-light">{{ t('navigation.records') }}</router-link>
             <router-link to="/heatmap"

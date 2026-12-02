@@ -16,6 +16,7 @@ const clientRenderPaths = new Set([
   'components/WorkoutPlanActivities.vue',
   'views/WorkoutPlanListView.vue',
   'views/WorkoutPlanView.vue',
+  'views/ProgressView.vue',
 ].map((path) => resolve(sourceRoot, path)));
 
 plugin({

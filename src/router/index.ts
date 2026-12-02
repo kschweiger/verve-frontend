@@ -96,6 +96,9 @@ const routes: RouteRecordRaw[] = [
         name: 'heatmap',
         component: () => import('@/views/HeatmapView.vue'),
       },
+      { path: 'progress', name: 'progress', component: () => import('@/views/ProgressView.vue') },
+      { path: 'progress/personal/:kind(body_weight|cycling_ftp)', name: 'progress-personal', component: () => import('@/views/ProgressView.vue') },
+      { path: 'progress/exercises/:exerciseId', name: 'progress-exercise', component: () => import('@/views/ProgressView.vue') },
       {
         path: 'records',
         name: 'records',
