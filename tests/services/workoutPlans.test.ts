@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test';
 import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '../../src/stores/auth';
 import { duplicateWorkoutPlan, updateWorkoutPlan } from '../../src/services/workoutPlans';
@@ -131,5 +131,29 @@ test('linked activities use the authenticated plan endpoint and sort by instant'
     'later-fraction',
     'earlier-fraction',
     'older',
+  ]);
+});
+
+test('exercise catalog requests support locale while preserving default URLs', async () => {
+  const calls: string[] = [];
+  const { stubFetch } = await import('../helpers/fetch');
+  globalThis.fetch = stubFetch(
+    mock(async (input) => {
+      calls.push(String(input));
+      return Response.json(
+        String(input).includes('/exercises/')
+          ? { id: 'a', code: 'a', name: 'A', is_active: true, muscles: [] }
+          : { data: [] }
+      );
+    })
+  );
+  const { fetchExercises, fetchExercise } = await import('../../src/services/workoutPlans');
+  await fetchExercises();
+  await fetchExercises('de');
+  await fetchExercise('a/b', 'en');
+  expect(calls.map((url) => url.replace(String(import.meta.env.VITE_API_BASE_URL), ''))).toEqual([
+    '/strength_training/exercises',
+    '/strength_training/exercises?locale=de',
+    '/strength_training/exercises/a%2Fb?locale=en',
   ]);
 });

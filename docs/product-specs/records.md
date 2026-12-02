@@ -17,3 +17,10 @@
 - Users can switch among concrete activity types on the page.
 - Settings saves the records default through `PATCH /api/v1/users/me/records_settings` and refreshes user settings after success.
 - These rules concern the Records page; the dashboard curated-records widget has its own existing behavior.
+
+## Measurement Records
+
+- Activities opens by default. Both tabs retain their state and share year or lifetime scope. The activity type control appears in Activities. Measurement records load independently using `GET /api/v1/highlights/measurements` and stay loaded when switching tabs. Lifetime omits `year`. Annual measurement requests support 2000–9998.
+- Group body weight and cycling FTP by metric and exercise weights by exercise ID. A selector shows one group at a time, retaining the selection across language or scope changes when available. Sort each group by the rank returned by the backend. Values use kg or W, and dates use the account timezone and app language. Activity-sourced records link to their activity.
+- The active exercise catalog and individual historical lookups supply localized names independently of record loading. Missing names fall back to the exercise ID. Count exercise records that lack an `exercise_id` as unassigned.
+- Measurement loading, empty, unsupported-year, error and retry states remain independent of activity records and activity type availability.

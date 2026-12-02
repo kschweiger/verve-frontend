@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { CalendarDays, ChevronLeft, ChevronRight, Filter, Medal, Trophy } from '@lucide/vue';
 import { useRecordsStore } from '@/stores/records';
+import MeasurementRecords from '@/components/MeasurementRecords.vue';
 import { useSettingsStore } from '@/stores/settings';
 import { useTypeStore } from '@/stores/types';
 import type { ActivityHighlight, HighlightMetric } from '@/services/records';
@@ -18,6 +19,22 @@ const recordsStore = useRecordsStore();
 const settingsStore = useSettingsStore();
 const typeStore = useTypeStore();
 const { locale, t } = useI18n();
+type RecordsTab = 'activities' | 'measurements';
+const activeTab = ref<RecordsTab>('activities');
+const activitiesTab = ref<HTMLButtonElement | null>(null);
+const measurementsTab = ref<HTMLButtonElement | null>(null);
+
+function handleTabKey(event: KeyboardEvent) {
+  let target: RecordsTab;
+  if (event.key === 'Home') target = 'activities';
+  else if (event.key === 'End') target = 'measurements';
+  else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    target = activeTab.value === 'activities' ? 'measurements' : 'activities';
+  else return;
+  event.preventDefault();
+  activeTab.value = target;
+  void nextTick(() => (target === 'activities' ? activitiesTab.value : measurementsTab.value)?.focus());
+}
 
 const {
   scope,
@@ -207,7 +224,7 @@ onMounted(async () => {
             </button>
           </div>
 
-          <label class="flex items-center gap-2 rounded-lg border border-verve-brown/15 bg-white px-3 py-2">
+          <label v-show="activeTab === 'activities'" class="flex items-center gap-2 rounded-lg border border-verve-brown/15 bg-white px-3 py-2">
             <Filter class="size-4 text-verve-brown/55" aria-hidden="true" />
             <select
               :value="typeId"
@@ -223,7 +240,50 @@ onMounted(async () => {
         </div>
       </header>
 
-      <div class="grid gap-6 lg:grid-cols-[minmax(260px,360px)_1fr]">
+      <div
+        role="tablist"
+        :aria-label="t('records.tabsLabel')"
+        class="inline-flex rounded-lg border border-verve-brown/15 bg-white p-1"
+      >
+        <button
+          id="records-tab-activities"
+          ref="activitiesTab"
+          type="button"
+          role="tab"
+          aria-controls="records-panel-activities"
+          :aria-selected="activeTab === 'activities'"
+          :tabindex="activeTab === 'activities' ? 0 : -1"
+          @click="activeTab = 'activities'"
+          @keydown="handleTabKey"
+          class="px-4 py-2 rounded-md text-sm font-semibold focus-visible:outline-2 focus-visible:outline-verve-orange"
+          :class="activeTab === 'activities' ? 'bg-verve-brown text-white' : 'text-verve-brown hover:bg-verve-light'"
+        >
+          {{ t('records.tabActivities') }}
+        </button>
+        <button
+          id="records-tab-measurements"
+          ref="measurementsTab"
+          type="button"
+          role="tab"
+          aria-controls="records-panel-measurements"
+          :aria-selected="activeTab === 'measurements'"
+          :tabindex="activeTab === 'measurements' ? 0 : -1"
+          @click="activeTab = 'measurements'"
+          @keydown="handleTabKey"
+          class="px-4 py-2 rounded-md text-sm font-semibold focus-visible:outline-2 focus-visible:outline-verve-orange"
+          :class="activeTab === 'measurements' ? 'bg-verve-brown text-white' : 'text-verve-brown hover:bg-verve-light'"
+        >
+          {{ t('records.tabMeasurements') }}
+        </button>
+      </div>
+      <div
+        v-show="activeTab === 'activities'"
+        id="records-panel-activities"
+        role="tabpanel"
+        tabindex="0"
+        aria-labelledby="records-tab-activities"
+        class="grid gap-6 lg:grid-cols-[minmax(260px,360px)_1fr]"
+      >
         <aside class="space-y-5" :aria-label="t('records.metricList')">
           <div v-if="isLoading" class="bg-white rounded-lg border border-verve-brown/10 p-5 text-sm text-verve-brown/60">
             {{ t('records.loading') }}
@@ -339,6 +399,15 @@ onMounted(async () => {
             </div>
           </section>
         </main>
+      </div>
+      <div
+        v-show="activeTab === 'measurements'"
+        id="records-panel-measurements"
+        role="tabpanel"
+        tabindex="0"
+        aria-labelledby="records-tab-measurements"
+      >
+        <MeasurementRecords :scope="scope" :year="year" />
       </div>
     </div>
   </div>

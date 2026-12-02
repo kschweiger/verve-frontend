@@ -272,3 +272,72 @@ export interface GoalPublic {
 export interface ActivityExportability {
   is_exportable: boolean;
 }
+
+export type ValueDirection = 'lower' | 'higher';
+export type PersonalMetricKind = 'body_weight' | 'cycling_ftp';
+export type MeasurementKind = PersonalMetricKind | 'exercise_weight';
+
+export type MeasurementPoint = {
+  measured_at: string;
+  value: number;
+} & (
+  | { source: 'manual'; measurement_id: string; activity_id?: null }
+  | { source: 'activity'; activity_id: string; measurement_id?: null }
+);
+
+export type MeasurementOverviewItem = {
+  direction: ValueDirection;
+  latest: MeasurementPoint;
+} & (
+  | { kind: PersonalMetricKind; exercise_id?: null }
+  | { kind: 'exercise_weight'; exercise_id: string }
+);
+
+export interface MeasurementHistory {
+  direction: ValueDirection;
+  data: MeasurementPoint[];
+}
+
+export interface PersonalMetricMeasurementCreate {
+  measured_at: string;
+  kind: PersonalMetricKind;
+  value: number;
+}
+
+export interface PersonalMetricMeasurementUpdate {
+  measured_at?: string;
+  kind?: PersonalMetricKind;
+  value?: number;
+}
+
+export interface PersonalMetricMeasurementPublic extends PersonalMetricMeasurementCreate {
+  id: string;
+}
+
+export interface ExerciseWeightMeasurementCreate {
+  measured_at: string;
+  exercise_id: string;
+  weight: number;
+}
+
+export interface ExerciseWeightMeasurementUpdate {
+  measured_at?: string;
+  exercise_id?: string;
+  weight?: number;
+}
+
+export interface ExerciseWeightMeasurementPublic extends ExerciseWeightMeasurementCreate {
+  id: string;
+}
+
+export type MeasurementRecord = {
+  metric: MeasurementKind;
+  rank: number;
+  scope: HighlightTimeScope;
+  year?: number | null;
+  exercise_id?: string | null;
+} & MeasurementPoint;
+
+export interface MeasurementRecordsResponse {
+  data: Record<string, MeasurementRecord[]>;
+}

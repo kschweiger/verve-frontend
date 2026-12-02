@@ -1,4 +1,4 @@
-import type { ActivityPublic, ListResponse } from '@/types/api';
+import type { ActivityPublic, ListResponse, SupportedLocale } from '@/types/api';
 import { getAuthHeaders, getJsonAuthHeaders, responseError } from './authHeaders';
 
 type ExerciseMuscleRole = 'primary' | 'secondary';
@@ -73,17 +73,17 @@ export async function fetchWorkoutPlanActivities(id: string): Promise<ActivityPu
       fractionalSeconds(b.start).localeCompare(fractionalSeconds(a.start))
   );
 }
-export async function fetchExercises(): Promise<Exercise[]> {
+export async function fetchExercises(locale?: SupportedLocale): Promise<Exercise[]> {
   const result = await request<ListResponse<Exercise>>(
-    '/exercises',
+    `/exercises${locale ? `?${new URLSearchParams({ locale })}` : ''}`,
     { headers: getAuthHeaders() },
     'Failed to load exercises.'
   );
   return result.data;
 }
-export function fetchExercise(id: string): Promise<Exercise> {
+export function fetchExercise(id: string, locale?: SupportedLocale): Promise<Exercise> {
   return request(
-    `/exercises/${encodeURIComponent(id)}`,
+    `/exercises/${encodeURIComponent(id)}${locale ? `?${new URLSearchParams({ locale })}` : ''}`,
     { headers: getAuthHeaders() },
     'Failed to load exercise.'
   );

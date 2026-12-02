@@ -16,6 +16,7 @@ import * as segments from './segments';
 import * as linkedActivities from './linkedActivities';
 import * as training from './training';
 import * as records from './records';
+import * as progress from './progress';
 import * as manualEntry from './manualEntry';
 import * as swimming from './swimming';
 import * as collections from './collections';
@@ -51,6 +52,7 @@ export function createAppI18n(initialLocale: SupportedLocale = 'en') {
         linkedActivities: linkedActivities.en,
         training: training.en,
         records: records.en,
+        progress: progress.en,
         manualEntry: manualEntry.en,
         swimming: swimming.en,
         collections: collections.en,
@@ -84,6 +86,7 @@ export function createAppI18n(initialLocale: SupportedLocale = 'en') {
         linkedActivities: linkedActivities.de,
         training: training.de,
         records: records.de,
+        progress: progress.de,
         manualEntry: manualEntry.de,
         swimming: swimming.de,
         collections: collections.de,

@@ -16,3 +16,4 @@ Business behavior and data contracts. Read the specs relevant to the feature bei
 | [Swimming metadata](verve-swimming-metadata.md)     | Portable swim metadata, backend representation, and display.           |
 | [Activity export](activity-export.md)               | GeoJSON and GPX downloads from activity detail.                        |
 | [Workout plans](workout-plans.md) | Reusable exercise plans and their editing workflow. |
+| [Progress](progress.md) | Personal metrics and exercise measurement overview. |

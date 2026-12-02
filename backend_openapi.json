@@ -8193,6 +8193,63 @@
         ]
       }
     },
+    "/api/v1/highlights/measurements": {
+      "get": {
+        "tags": [
+          "activity",
+          "highlights"
+        ],
+        "summary": "Measurement Records",
+        "operationId": "activity-measurement_records",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 9998,
+                  "minimum": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictResponse_Union_PersonalMetricKind__Literal__exercise_weight____list_Annotated_Union_ManualMeasurementRecord__ActivityMeasurementRecord___FieldInfo_annotation_NoneType__required_True__discriminator__source_____"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/highlights/activity/{id}": {
       "get": {
         "tags": [
@@ -10963,6 +11020,519 @@
         }
       }
     },
+    "/api/v1/measurements/overview": {
+      "get": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Measurement Overview",
+        "operationId": "measurements-measurement_overview",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_Union_PersonalMeasurementOverviewItem__ExerciseMeasurementOverviewItem__"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/measurements/exercise_weights/{exercise_id}/history": {
+      "get": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Exercise Weight History",
+        "operationId": "measurements-exercise_weight_history",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasurementHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Exercise not found or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/measurements/personal_metrics/{kind}/history": {
+      "get": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Personal Metric History",
+        "operationId": "measurements-personal_metric_history",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PersonalMetricKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasurementHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/measurements/personal_metrics/{kind}/direction": {
+      "patch": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Update Personal Metric Direction",
+        "operationId": "measurements-update_personal_metric_direction",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PersonalMetricKind"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ValueDirection"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/measurements/personal_metrics": {
+      "post": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Create Personal Metric Measurement",
+        "operationId": "measurements-create_personal_metric_measurement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalMetricMeasurementCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalMetricMeasurementPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/measurements/personal_metrics/{measurement_id}": {
+      "patch": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Update Personal Metric Measurement",
+        "operationId": "measurements-update_personal_metric_measurement",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "measurement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Measurement Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonalMetricMeasurementUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalMetricMeasurementPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Measurement not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Delete Personal Metric Measurement",
+        "operationId": "measurements-delete_personal_metric_measurement",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "measurement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Measurement Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Measurement not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/measurements/exercise_weights": {
+      "post": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Create Exercise Weight Measurement",
+        "operationId": "measurements-create_exercise_weight_measurement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseWeightMeasurementCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseWeightMeasurementPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Exercise not found or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/measurements/exercise_weights/{measurement_id}": {
+      "patch": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Update Exercise Weight Measurement",
+        "operationId": "measurements-update_exercise_weight_measurement",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "measurement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Measurement Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseWeightMeasurementUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseWeightMeasurementPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Measurement or exercise not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "measurements"
+        ],
+        "summary": "Delete Exercise Weight Measurement",
+        "operationId": "measurements-delete_exercise_weight_measurement",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "measurement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Measurement Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Measurement not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -12478,6 +13048,121 @@
           "rank"
         ],
         "title": "ActivityHighlightPublic"
+      },
+      "ActivityMeasurementPoint": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "source": {
+            "type": "string",
+            "const": "activity",
+            "title": "Source"
+          },
+          "measurement_id": {
+            "type": "null",
+            "title": "Measurement Id"
+          },
+          "activity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Activity Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measured_at",
+          "value",
+          "source",
+          "activity_id"
+        ],
+        "title": "ActivityMeasurementPoint"
+      },
+      "ActivityMeasurementRecord": {
+        "properties": {
+          "metric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonalMetricKind"
+              },
+              {
+                "type": "string",
+                "const": "exercise_weight"
+              }
+            ],
+            "title": "Metric"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/HighlightTimeScope"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "exercise_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Id"
+          },
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "source": {
+            "type": "string",
+            "const": "activity",
+            "title": "Source"
+          },
+          "measurement_id": {
+            "type": "null",
+            "title": "Measurement Id"
+          },
+          "activity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Activity Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "rank",
+          "scope",
+          "measured_at",
+          "value",
+          "source",
+          "activity_id"
+        ],
+        "title": "ActivityMeasurementRecord"
       },
       "ActivityMuscleGroupPublic": {
         "properties": {
@@ -14901,6 +15586,39 @@
         ],
         "title": "DictResponse[UUID, set[UUID]]"
       },
+      "DictResponse_Union_PersonalMetricKind__Literal__exercise_weight____list_Annotated_Union_ManualMeasurementRecord__ActivityMeasurementRecord___FieldInfo_annotation_NoneType__required_True__discriminator__source_____": {
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ManualMeasurementRecord"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ActivityMeasurementRecord"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "source",
+                  "mapping": {
+                    "activity": "#/components/schemas/ActivityMeasurementRecord",
+                    "manual": "#/components/schemas/ManualMeasurementRecord"
+                  }
+                }
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DictResponse[Union[PersonalMetricKind, Literal['exercise_weight']], list[Annotated[Union[ManualMeasurementRecord, ActivityMeasurementRecord], FieldInfo(annotation=NoneType, required=True, discriminator='source')]]]"
+      },
       "DictResponse_tuple_int__Union_int__NoneType___UUID_": {
         "properties": {
           "data": {
@@ -15182,6 +15900,49 @@
         "type": "object",
         "title": "EquipmentUpdate"
       },
+      "ExerciseMeasurementOverviewItem": {
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/ValueDirection"
+          },
+          "latest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ManualMeasurementPoint"
+              },
+              {
+                "$ref": "#/components/schemas/ActivityMeasurementPoint"
+              }
+            ],
+            "title": "Latest",
+            "discriminator": {
+              "propertyName": "source",
+              "mapping": {
+                "activity": "#/components/schemas/ActivityMeasurementPoint",
+                "manual": "#/components/schemas/ManualMeasurementPoint"
+              }
+            }
+          },
+          "kind": {
+            "type": "string",
+            "const": "exercise_weight",
+            "title": "Kind"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction",
+          "latest",
+          "kind",
+          "exercise_id"
+        ],
+        "title": "ExerciseMeasurementOverviewItem"
+      },
       "ExerciseMusclePublic": {
         "properties": {
           "code": {
@@ -15441,6 +16202,11 @@
             "title": "Is Active",
             "description": "Whether the exercise is available for selection."
           },
+          "weight_direction": {
+            "$ref": "#/components/schemas/ValueDirection",
+            "description": "Whether higher or lower recorded weight represents progress.",
+            "default": "higher"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -15470,6 +16236,85 @@
           "muscles"
         ],
         "title": "ExercisePublic"
+      },
+      "ExerciseWeightMeasurementCreate": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measured_at",
+          "exercise_id",
+          "weight"
+        ],
+        "title": "ExerciseWeightMeasurementCreate"
+      },
+      "ExerciseWeightMeasurementPublic": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measured_at",
+          "exercise_id",
+          "weight",
+          "id"
+        ],
+        "title": "ExerciseWeightMeasurementPublic"
+      },
+      "ExerciseWeightMeasurementUpdate": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "title": "ExerciseWeightMeasurementUpdate"
       },
       "GoalAggregation": {
         "type": "string",
@@ -16358,6 +17203,29 @@
         ],
         "title": "ListResponse[UUID]"
       },
+      "ListResponse_Union_PersonalMeasurementOverviewItem__ExerciseMeasurementOverviewItem__": {
+        "properties": {
+          "data": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PersonalMeasurementOverviewItem"
+                },
+                {
+                  "$ref": "#/components/schemas/ExerciseMeasurementOverviewItem"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ListResponse[Union[PersonalMeasurementOverviewItem, ExerciseMeasurementOverviewItem]]"
+      },
       "LocationCreate": {
         "properties": {
           "name": {
@@ -16473,6 +17341,155 @@
           "sub_type_id"
         ],
         "title": "LocationPublic"
+      },
+      "ManualMeasurementPoint": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "source": {
+            "type": "string",
+            "const": "manual",
+            "title": "Source"
+          },
+          "measurement_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Measurement Id"
+          },
+          "activity_id": {
+            "type": "null",
+            "title": "Activity Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measured_at",
+          "value",
+          "source",
+          "measurement_id"
+        ],
+        "title": "ManualMeasurementPoint"
+      },
+      "ManualMeasurementRecord": {
+        "properties": {
+          "metric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonalMetricKind"
+              },
+              {
+                "type": "string",
+                "const": "exercise_weight"
+              }
+            ],
+            "title": "Metric"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/HighlightTimeScope"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "exercise_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Id"
+          },
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "source": {
+            "type": "string",
+            "const": "manual",
+            "title": "Source"
+          },
+          "measurement_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Measurement Id"
+          },
+          "activity_id": {
+            "type": "null",
+            "title": "Activity Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "rank",
+          "scope",
+          "measured_at",
+          "value",
+          "source",
+          "measurement_id"
+        ],
+        "title": "ManualMeasurementRecord"
+      },
+      "MeasurementHistory": {
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/ValueDirection"
+          },
+          "data": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ManualMeasurementPoint"
+                },
+                {
+                  "$ref": "#/components/schemas/ActivityMeasurementPoint"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "source",
+                "mapping": {
+                  "activity": "#/components/schemas/ActivityMeasurementPoint",
+                  "manual": "#/components/schemas/ManualMeasurementPoint"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction",
+          "data"
+        ],
+        "title": "MeasurementHistory"
       },
       "MetricSummary_float_": {
         "properties": {
@@ -16644,6 +17661,140 @@
           "new_password"
         ],
         "title": "PasswordResetPayload"
+      },
+      "PersonalMeasurementOverviewItem": {
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/ValueDirection"
+          },
+          "latest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ManualMeasurementPoint"
+              },
+              {
+                "$ref": "#/components/schemas/ActivityMeasurementPoint"
+              }
+            ],
+            "title": "Latest",
+            "discriminator": {
+              "propertyName": "source",
+              "mapping": {
+                "activity": "#/components/schemas/ActivityMeasurementPoint",
+                "manual": "#/components/schemas/ManualMeasurementPoint"
+              }
+            }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PersonalMetricKind"
+          },
+          "exercise_id": {
+            "type": "null",
+            "title": "Exercise Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction",
+          "latest",
+          "kind"
+        ],
+        "title": "PersonalMeasurementOverviewItem"
+      },
+      "PersonalMetricDirections": {
+        "properties": {
+          "body_weight": {
+            "$ref": "#/components/schemas/ValueDirection",
+            "default": "lower"
+          },
+          "cycling_ftp": {
+            "$ref": "#/components/schemas/ValueDirection",
+            "default": "higher"
+          }
+        },
+        "type": "object",
+        "title": "PersonalMetricDirections"
+      },
+      "PersonalMetricKind": {
+        "type": "string",
+        "enum": [
+          "body_weight",
+          "cycling_ftp"
+        ],
+        "title": "PersonalMetricKind"
+      },
+      "PersonalMetricMeasurementCreate": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PersonalMetricKind"
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measured_at",
+          "kind",
+          "value"
+        ],
+        "title": "PersonalMetricMeasurementCreate"
+      },
+      "PersonalMetricMeasurementPublic": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PersonalMetricKind"
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Value"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measured_at",
+          "kind",
+          "value",
+          "id"
+        ],
+        "title": "PersonalMetricMeasurementPublic"
+      },
+      "PersonalMetricMeasurementUpdate": {
+        "properties": {
+          "measured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measured At"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PersonalMetricKind"
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "title": "PersonalMetricMeasurementUpdate"
       },
       "PhraseCandidate_UUID_": {
         "properties": {
@@ -17618,6 +18769,9 @@
           "records_settings": {
             "$ref": "#/components/schemas/RecordsSettings"
           },
+          "personal_metric_directions": {
+            "$ref": "#/components/schemas/PersonalMetricDirections"
+          },
           "timezone": {
             "type": "string",
             "enum": [
@@ -18335,6 +19489,14 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValueDirection": {
+        "type": "string",
+        "enum": [
+          "lower",
+          "higher"
+        ],
+        "title": "ValueDirection"
       },
       "WeekMetric_float_": {
         "properties": {
