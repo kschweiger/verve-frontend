@@ -13,8 +13,10 @@ const route = useRoute();
 
 const isMobileMenuOpen = ref(false);
 const accountButton = ref<HTMLButtonElement | null>(null);
+const trainingButton = ref<HTMLButtonElement | null>(null);
 const planningButton = ref<HTMLButtonElement | null>(null);
 const statisticsButton = ref<HTMLButtonElement | null>(null);
+function closeTraining() { activeMenu.value = null; trainingButton.value?.focus(); }
 function closeStatistics() { activeMenu.value = null; statisticsButton.value?.focus(); }
 
 function closePlanning() {
@@ -22,7 +24,7 @@ function closePlanning() {
   planningButton.value?.focus();
 }
 
-function leavePlanning(event: FocusEvent) {
+function leaveMenu(event: FocusEvent) {
   const { currentTarget, relatedTarget } = event;
   if (currentTarget instanceof HTMLElement && relatedTarget instanceof Node && currentTarget.contains(relatedTarget)) return;
   activeMenu.value = null;
@@ -59,24 +61,11 @@ watch(
 
 // --- Dropdown Logic (Desktop) ---
 const activeMenu = ref<string | null>(null);
-let closeTimeout: ReturnType<typeof setTimeout> | null = null;
-
-const openMenu = (menu: string) => {
-  if (closeTimeout) clearTimeout(closeTimeout);
-  activeMenu.value = menu;
-};
-
-const closeMenu = () => {
-  closeTimeout = setTimeout(() => {
-    activeMenu.value = null;
-  }, 150);
-};
-
 const toggleMenu = (menu: string) => {
   if (activeMenu.value === menu) {
     activeMenu.value = null;
   } else {
-    openMenu(menu);
+    activeMenu.value = menu;
   }
 };
 </script>
@@ -109,20 +98,19 @@ const toggleMenu = (menu: string) => {
               </router-link>
 
               <!-- Training Dropdown -->
-              <div class="relative" @mouseenter="openMenu('training')" @mouseleave="closeMenu"
-                @click="toggleMenu('training')">
-                <span class="cursor-pointer hover:text-verve-brown flex items-center py-2"
+              <div class="relative" @focusout="leaveMenu" @keydown.esc="closeTraining">
+                <button ref="trainingButton" type="button" :aria-expanded="activeMenu === 'training'" aria-controls="training-menu" @click="toggleMenu('training')" class="cursor-pointer hover:text-verve-brown flex items-center py-2 focus-visible:outline-2 focus-visible:outline-verve-orange"
                   :class="{ 'text-verve-brown': activeMenu === 'training' }">
                   {{ t('navigation.training') }}
                   <span class="ml-1 text-[10px] transition-transform duration-200"
                     :class="{ 'rotate-180': activeMenu === 'training' }">▼</span>
-                </span>
+                </button>
 
                 <transition enter-active-class="transition ease-out duration-100"
                   enter-from-class="opacity-0 translate-y-1" enter-to-class="opacity-100 translate-y-0"
                   leave-active-class="transition ease-in duration-75" leave-from-class="opacity-100 translate-y-0"
                   leave-to-class="opacity-0 translate-y-1">
-                  <div v-show="activeMenu === 'training'"
+                  <div id="training-menu" v-show="activeMenu === 'training'"
                     class="absolute left-0 mt-0 w-40 bg-white shadow-xl rounded-xl py-2 z-50 border border-verve-medium/20">
                     <router-link to="/activities"
                       class="block px-4 py-2 hover:bg-verve-light text-verve-brown/80 hover:text-verve-brown">
@@ -141,7 +129,7 @@ const toggleMenu = (menu: string) => {
               </div>
 
               <!-- Planning Dropdown -->
-              <div class="relative" @focusout="leavePlanning" @keydown.esc="closePlanning">
+              <div class="relative" @focusout="leaveMenu" @keydown.esc="closePlanning">
                 <button ref="planningButton" type="button" :aria-expanded="activeMenu === 'planning'" aria-controls="planning-menu" @click="toggleMenu('planning')" class="cursor-pointer hover:text-verve-brown flex items-center py-2 focus-visible:outline-2 focus-visible:outline-verve-orange"
                   :class="{ 'text-verve-brown': activeMenu === 'planning' }">
                   {{ t('navigation.planning') }}
@@ -172,7 +160,7 @@ const toggleMenu = (menu: string) => {
               </div>
 
               <!-- Statistics Dropdown -->
-              <div class="relative" @focusout="leavePlanning" @keydown.esc="closeStatistics">
+              <div class="relative" @focusout="leaveMenu" @keydown.esc="closeStatistics">
                 <button ref="statisticsButton" type="button" @click="toggleMenu('statistics')" aria-controls="statistics-menu" :aria-expanded="activeMenu === 'statistics'" class="cursor-pointer hover:text-verve-brown flex items-center py-2 focus-visible:outline-2 focus-visible:outline-verve-brown"
                   :class="{ 'text-verve-brown': activeMenu === 'statistics' }">
                   {{ t('navigation.statistics') }}
@@ -222,7 +210,7 @@ const toggleMenu = (menu: string) => {
             </div>
 
             <!-- User Menu Dropdown -->
-            <div class="relative" @mouseenter="openMenu('user')" @mouseleave="closeMenu" @keydown.esc="closeAccountMenu">
+            <div class="relative" @focusout="leaveMenu" @keydown.esc="closeAccountMenu">
               <button ref="accountButton" type="button" :aria-label="t('navigation.accountMenu')" aria-controls="account-menu"
                 :aria-expanded="activeMenu === 'user'" @click="toggleMenu('user')"
                 class="flex items-center gap-2 text-verve-dark hover:text-verve-brown transition-colors focus-visible:outline-2 focus-visible:outline-verve-orange focus-visible:outline-offset-2 rounded-lg py-2">
