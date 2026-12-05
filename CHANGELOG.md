@@ -1,4 +1,13 @@
 <!-- insertion marker -->
+<a name="1.4.1"></a>
+
+## [1.4.1](https://github.com/kschweiger/verve-frontend/compare/1.4.0...1.4.1) (2026-12-05)
+
+### Bug Fixes
+
+- restore heatmap rendering ([3f164d1](https://github.com/kschweiger/verve-frontend/commit/3f164d11a8c2255f7a9400aa76a9bac0cc3f87ad))
+- make navigation menus open on click ([d7a8406](https://github.com/kschweiger/verve-frontend/commit/d7a84061794c500000a839be87dc3200d9eca7b6))
+
 <a name="1.4.0"></a>
 
 ## [1.4.0](https://github.com/kschweiger/verve-frontend/compare/1.3.0...1.4.0) (2026-12-02)
