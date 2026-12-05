@@ -3,7 +3,7 @@ import { ref, onMounted, watch, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import 'leaflet.heat';
+import { HeatLayer } from 'leaflet.heat';
 import type { HeatPoint } from '@/stores/heatmap';
 import { useMapLabels } from '@/composables/useMapLabels';
 
@@ -29,7 +29,7 @@ const updateHeatLayer = () => {
   }
 
   if (props.points && props.points.length > 0) {
-    heatLayer = L.heatLayer(props.points, {
+    heatLayer = new HeatLayer(props.points, {
       radius: 5,
       blur: 5,
       maxZoom: 18,
@@ -67,5 +67,10 @@ watch(
 </script>
 
 <template>
-  <div ref="mapContainer" role="region" :aria-label="t('heatmap.title')" class="h-[75vh] w-full rounded-lg shadow-md z-0"></div>
+  <div
+    ref="mapContainer"
+    role="region"
+    :aria-label="t('heatmap.title')"
+    class="h-[75vh] w-full rounded-lg shadow-md z-0"
+  ></div>
 </template>

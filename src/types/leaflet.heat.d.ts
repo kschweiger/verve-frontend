@@ -1,14 +1,10 @@
-import * as L from 'leaflet';
+declare module 'leaflet.heat' {
+  import { Layer, type LatLngExpression, type LayerOptions } from 'leaflet';
 
-declare module 'leaflet' {
-  interface HeatLayerOptions {
-    minOpacity?: number;
-    maxZoom?: number;
-    max?: number;
-    radius?: number;
-    blur?: number;
-    gradient?: Record<number, string>;
+  export class HeatLayer extends Layer {
+    constructor(
+      points: LatLngExpression[],
+      options?: LayerOptions & { radius?: number; blur?: number; maxZoom?: number }
+    );
   }
-
-  function heatLayer(latlngs: L.LatLngExpression[], options?: HeatLayerOptions): L.Layer;
 }
