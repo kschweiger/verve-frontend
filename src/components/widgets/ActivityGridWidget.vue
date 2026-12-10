@@ -131,7 +131,7 @@ function clearCellDetails() {
 
     <template v-else-if="visibleWeeks.length > 0">
       <div class="overflow-visible lg:overflow-x-auto lg:pb-1">
-        <div class="grid min-w-0 gap-1 lg:min-w-[900px]" :style="{ gridTemplateColumns }">
+        <div class="grid min-w-0 gap-1" :style="{ gridTemplateColumns }">
           <div class="grid grid-rows-[12px_repeat(7,minmax(0,1fr))] gap-1 pr-2">
             <div></div>
             <div v-for="label in weekdayLabels" :key="label"
@@ -143,7 +143,8 @@ function clearCellDetails() {
           <div v-for="(week, weekIndex) in visibleWeeks" :key="week.start_date"
             class="relative grid grid-rows-[12px_repeat(7,minmax(0,1fr))] gap-1">
             <div>
-              <span class="absolute left-0 top-0 w-max text-[10px] leading-none text-verve-brown/45">
+              <span class="absolute top-0 w-max text-[10px] leading-none text-verve-brown/45"
+                :class="weekIndex === visibleWeeks.length - 1 ? 'right-0' : 'left-0'">
                 {{ monthLabels[weekIndex] }}
               </span>
             </div>
