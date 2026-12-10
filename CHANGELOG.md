@@ -1,4 +1,12 @@
 <!-- insertion marker -->
+<a name="1.4.2"></a>
+
+## [1.4.2](https://github.com/kschweiger/verve-frontend/compare/1.4.1...1.4.2) (2026-12-10)
+
+### Bug Fixes
+
+- resolve scrollbar for activity grid ([6958936](https://github.com/kschweiger/verve-frontend/commit/695893687b4142d1aed6e6455198375d27470b44))
+
 <a name="1.4.1"></a>
 
 ## [1.4.1](https://github.com/kschweiger/verve-frontend/compare/1.4.0...1.4.1) (2026-12-05)
