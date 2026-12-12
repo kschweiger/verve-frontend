@@ -30,6 +30,7 @@ const originalActivity = ref<ActivityEditValues | null>(null);
 
 // Form state
 const name = ref('');
+const description = ref('');
 const selectedTypeId = ref<number | null>(null);
 const selectedSubTypeId = ref<number | null>(null);
 const distance = ref<number | null>(null);
@@ -67,6 +68,7 @@ onMounted(async () => {
 
     // Pre-fill the form
     name.value = originalActivity.value.name;
+    description.value = originalActivity.value.description;
     selectedTimezone.value = originalActivity.value.timezone;
     selectedTypeId.value = originalActivity.value.type_id;
     selectedSubTypeId.value = originalActivity.value.sub_type_id;
@@ -112,9 +114,13 @@ async function handleSubmit() {
   let payload: ActivityUpdatePayload;
   try {
     payload = buildActivityUpdate(originalActivity.value, {
-      name: name.value, timezone: selectedTimezone.value,
-      type_id: selectedTypeId.value, sub_type_id: selectedSubTypeId.value,
-      distance: distance.value, durationSeconds: newTotalSeconds,
+      name: name.value,
+      description: description.value,
+      timezone: selectedTimezone.value,
+      type_id: selectedTypeId.value,
+      sub_type_id: selectedSubTypeId.value,
+      distance: distance.value,
+      durationSeconds: newTotalSeconds,
     });
   } catch (cause: unknown) {
     error.value = cause instanceof ActivityEditValidationError ? cause.reason : 'invalidSettings';
@@ -171,6 +177,23 @@ async function handleSubmit() {
           </label>
           <input v-model="name" type="text" id="activity-name"
             class="w-full border-verve-medium rounded-xl text-sm py-2.5 px-3 text-verve-brown focus:ring-verve-dark focus:border-verve-dark bg-white" />
+        </div>
+
+        <div>
+          <label for="activity-description" class="block text-xs font-bold text-verve-brown/60 uppercase mb-1">
+            {{ t('activityActions.edit.description') }}
+          </label>
+          <textarea
+            id="activity-description"
+            v-model="description"
+            :disabled="isSaving"
+            rows="5"
+            aria-describedby="activity-description-help"
+            class="w-full resize-y rounded-xl border border-verve-medium px-3 py-2.5 text-sm text-verve-brown focus-visible:outline-2 focus-visible:outline-verve-dark"
+          ></textarea>
+          <p id="activity-description-help" class="mt-1 text-sm text-verve-brown/60">
+            {{ t('activityActions.edit.descriptionHelp') }}
+          </p>
         </div>
 
         <!-- Type & Sub-Type Grid -->

@@ -15,6 +15,7 @@ import LeafletMap from '@/components/LeafletMap.vue';
 import ElevationChart from '@/components/ElevationChart.vue';
 import ActivityGallery from '@/components/ActivityGallery.vue';
 import ConfirmDeleteModal from '@/components/common/ConfirmDeleteModal.vue';
+import MarkdownContent from '@/components/common/MarkdownContent.vue';
 import TrackExtensionDataModal from '@/components/TrackExtensionDataModal.vue';
 import ActivityMetadataWidget from '@/components/widgets/ActivityMetadataWidget.vue';
 import { Trash2 } from '@lucide/vue';
@@ -295,6 +296,12 @@ watch(
             </p>
           </div>
         </div>
+
+        <MarkdownContent
+          v-if="activity.description?.trim()"
+          :source="activity.description"
+          class="mt-6 border-t border-verve-medium/30 pt-4"
+        />
 
         <div
           v-if="trackExtensionRefreshError"
