@@ -1,4 +1,12 @@
 <!-- insertion marker -->
+<a name="1.5.0"></a>
+
+## [1.5.0](https://github.com/kschweiger/verve-frontend/compare/1.4.2...1.5.0) (2026-12-12)
+
+### Features
+
+- add Markdown activity descriptions (#54) ([f3427a6](https://github.com/kschweiger/verve-frontend/commit/f3427a63dbb0bd169c6aec1c8199066b3c23af05))
+
 <a name="1.4.2"></a>
 
 ## [1.4.2](https://github.com/kschweiger/verve-frontend/compare/1.4.1...1.4.2) (2026-12-10)
