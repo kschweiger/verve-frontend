@@ -29,6 +29,10 @@ export interface ActivityPublic {
   tags: Array<ActivityTagPublic>;
 }
 
+export interface ActivityDetailPublic extends ActivityPublic {
+  description?: string | null;
+}
+
 export interface ActivityTagPublic {
   name: string;
   category_id?: number | null;

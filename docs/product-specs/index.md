@@ -11,6 +11,7 @@ Business behavior and data contracts. Read the specs relevant to the feature bei
 | [User settings](user-settings.md)                   | Shared settings loading and timezone editing.                          |
 | [Admin](admin.md)                                  | Admin navigation, user maintenance, and background task status.         |
 | [Activity timezones](activity-timezones.md)         | Activity-local dates, timezone correction, and elapsed time.            |
+| [Activity descriptions](activity-descriptions.md)   | Optional Markdown descriptions on activity detail.                     |
 | [Equipment](equipment.md)                           | Personal equipment, individual item edits, deletion, and sets.         |
 | [Activity segment sets](activity-segment-sets.md)   | Interval statistics and track-point cut editing.                       |
 | [Swimming metadata](verve-swimming-metadata.md)     | Portable swim metadata, backend representation, and display.           |

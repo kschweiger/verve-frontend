@@ -3,6 +3,7 @@ import * as edit from '../../src/utils/activityEdit';
 
 const original = {
   name: 'Hike',
+  description: null,
   timezone: 'America/Los_Angeles',
   type_id: 1,
   sub_type_id: null,
@@ -11,11 +12,32 @@ const original = {
 };
 
 describe('activity editor updates', () => {
+  test('saves Markdown source with its formatting whitespace', () => {
+    const baseline = edit.toActivityEditValues(original);
+    const description = '# Hike\n\n    indented code\n';
+    expect(edit.buildActivityUpdate(baseline, { ...baseline, description })).toEqual({
+      description,
+    });
+  });
+
+  test('clears a saved description when the field contains only whitespace', () => {
+    const baseline = edit.toActivityEditValues({ ...original, description: '**Hike**' });
+    expect(baseline.description).toBe('**Hike**');
+    expect(edit.buildActivityUpdate(baseline, { ...baseline, description: ' \n ' })).toEqual({
+      description: null,
+    });
+  });
+
   test('unchanged displayed values do not submit rounded distance or duration', () => {
     const baseline = edit.toActivityEditValues(original);
     expect(baseline.distance).toBe(1.23);
     expect(baseline.durationSeconds).toBe(600);
     expect(edit.buildActivityUpdate(baseline, { ...baseline })).toEqual({});
+  });
+
+  test('a blank description stays omitted for an activity without a description', () => {
+    const baseline = edit.toActivityEditValues(original);
+    expect(edit.buildActivityUpdate(baseline, { ...baseline, description: ' \n ' })).toEqual({});
   });
 
   test('changing only timezone sends only timezone', () => {

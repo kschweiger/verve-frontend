@@ -81,7 +81,7 @@ export interface SegmentSetUpdatePayload {
   cuts?: number[] | null;
 }
 
-export const mapApiActivity = (apiActivity: ApiActivity): Activity => {
+export const mapApiActivity = (apiActivity: Backend.ActivityDetailPublic): Activity => {
   const durationSeconds = parseISODuration(apiActivity.duration);
   const movingDurationSeconds =
     apiActivity.moving_duration === null || apiActivity.moving_duration === undefined
@@ -108,6 +108,7 @@ export const mapApiActivity = (apiActivity: ApiActivity): Activity => {
     type_id: apiActivity.type_id,
     sub_type_id: apiActivity.sub_type_id ?? null,
     name: apiActivity.name ?? null,
+    description: apiActivity.description ?? null,
     avg_speed: apiActivity.avg_speed ?? null,
     max_speed: apiActivity.max_speed ?? null,
     avg_heartrate: apiActivity.avg_heartrate ?? null,
@@ -173,7 +174,7 @@ export async function fetchActivitySummary(activityId: string): Promise<Activity
 
   if (!response.ok) throw await responseError(response, 'Activity not found.');
 
-  const apiActivity: ApiActivity = await response.json();
+  const apiActivity: Backend.ActivityDetailPublic = await response.json();
   return mapApiActivity(apiActivity);
 }
 

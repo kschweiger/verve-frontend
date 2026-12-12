@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useUserStore } from '../../src/stores/auth';
 import {
   fetchActivityPage,
+  fetchActivitySummary,
   mapApiActivity,
   removeTrackExtensionData,
 } from '../../src/services/api';
@@ -32,6 +33,29 @@ beforeEach(() => {
 afterEach(() => {
   globalThis.fetch = originalFetch;
   globalThis.localStorage = originalLocalStorage;
+});
+
+test.each([
+  [{ description: '## Ride\n\n**Fast finish**' }, '## Ride\n\n**Fast finish**'],
+  [{ description: null }, null],
+  [{}, null],
+] as const)('maps optional detail description %j', async (fields, expected) => {
+  useUserStore().setToken('token-123');
+  const activity = {
+    id: '00000000-0000-4000-8000-000000000001',
+    start: '2026-06-01T08:00:00Z',
+    timezone: 'Europe/Berlin',
+    duration: 'PT1H',
+    distance: 10,
+    type_id: 1,
+    sub_type_id: null,
+    name: 'Morning ride',
+    created_at: '2026-06-01T09:00:00Z',
+    tags: [],
+    ...fields,
+  };
+  globalThis.fetch = stubFetch(mock(async () => jsonResponse(activity)));
+  expect((await fetchActivitySummary(activity.id)).description).toBe(expected);
 });
 
 describe('activity API page helper', () => {

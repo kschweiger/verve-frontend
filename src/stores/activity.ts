@@ -10,7 +10,7 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { useUserStore } from './auth';
 import { mapApiActivity } from '../services/api';
-import type { ActivityPublic, ListResponse } from '../types/api';
+import type { ActivityDetailPublic, ActivityPublic, ListResponse } from '../types/api';
 import { isSupportedTimezone } from '../services/timezones';
 import type { ActivityTagPublic } from './tags';
 
@@ -30,6 +30,7 @@ export interface Activity {
   type_id: number;
   sub_type_id: number | null;
   name: string | null;
+  description: string | null;
   avg_speed: number | null;
   max_speed: number | null;
   avg_heartrate: number | null;
@@ -52,6 +53,7 @@ export interface ActivityFilters {
 export interface ActivityUpdatePayload {
   timezone?: string;
   name?: string;
+  description?: string | null;
   type_id?: number | null;
   sub_type_id?: number | null;
   distance?: number | null;
@@ -323,7 +325,7 @@ export const useActivityStore = defineStore('activity', () => {
       if (!isCurrent()) return false;
 
       if (!response.ok) throw await responseError(response, 'Failed to update activity.');
-      const data: ActivityPublic = await response.json();
+      const data: ActivityDetailPublic = await response.json();
       if (!isCurrent()) return false;
       const updatedActivity = mapApiActivity(data);
       recentActivities.value = recentActivities.value.map((activity) =>
