@@ -4,7 +4,7 @@
 # Keep Bun for dependency installation and provide Node for vue-tsc.
 # vue-tsc patches the TypeScript compiler through Node module-loading hooks.
 FROM oven/bun:1@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS bun
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS builder
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS builder
 
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
@@ -34,7 +34,7 @@ RUN bun run build
 # Stage 2: Runtime
 # ==========================================
 # We use Alpine here because it's the final runtime, and we only need Nginx.
-FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS production
+FROM nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb AS production
 
 # 1. Clean default Nginx files
 RUN rm -rf /usr/share/nginx/html/*
