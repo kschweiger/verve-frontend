@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowRight } from '@lucide/vue';
 import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDashboardLoadError } from '@/composables/useDashboardLoadError';
@@ -16,14 +17,16 @@ onMounted(() => {
 
 <template>
   <section class="bg-white rounded-xl shadow-sm border border-verve-medium/30 p-6 h-full">
-    <div class="flex items-center justify-between mb-4">
-      <div>
+    <div class="mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-xl font-bold text-verve-brown">{{ t('dashboard.recent.title') }}</h3>
-        <p class="text-sm text-verve-brown/60">{{ t('dashboard.recent.subtitle') }}</p>
+        <router-link to="/activities"
+          :aria-label="t('dashboard.recent.viewAll')" :title="t('dashboard.recent.viewAll')"
+          class="inline-flex size-8 shrink-0 items-center justify-center rounded text-verve-brown hover:bg-verve-light hover:text-verve-orange focus-visible:outline-2 focus-visible:outline-offset-2">
+          <ArrowRight class="size-5" aria-hidden="true" />
+        </router-link>
       </div>
-      <router-link to="/activities" class="text-sm font-bold text-verve-orange hover:text-verve-brown transition">
-        {{ t('dashboard.recent.viewAll') }}
-      </router-link>
+      <p class="text-sm text-verve-brown/60">{{ t('dashboard.recent.subtitle') }}</p>
     </div>
 
     <div v-if="activityStore.isRecentLoading" class="text-center py-8 text-verve-brown/60 text-sm">
