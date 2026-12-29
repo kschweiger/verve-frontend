@@ -7,14 +7,19 @@
 
 ## Dashboard
 
-- Activity history, summary metrics, recent activities, goals, and curated records form the activity overview. A header Add action opens upload and manual creation.
+- Activity history, summary metrics, recent activities, and goals form the activity overview. A header Add action opens upload and manual creation.
 - `GET /api/v1/statistics/activity_grid?weeks=52` is the shared history and summary source. The backend owns aggregation; the frontend formats and renders it.
 - At widths of 1024px and above, show 52 weeks with Monday–Sunday rows. Below 1024px, show the trailing 12 weeks in chronological order without changing the request or summary period.
 - Grid intensity uses activity duration. Active cells expose date, activity count, and active duration; show total duration separately when it differs. Details are available through mouse, keyboard, and touch interaction.
 - Inactive and future cells do not expose activity details or enter the keyboard tab order. Details must not clip or shift the layout.
+- Keep month labels within the activity grid, including when the current week starts a month. The desktop grid can scroll if the available width cannot fit its columns.
 - The four summary cards show Active time, This month, Last active, and Week streak using backend `totals` and `summary`; do not recompute summary semantics from grid cells.
 - A null last-active date displays No activity. Relative dates and streak labels use readable singular/plural formatting.
 - Recent activities prioritize duration, with distance secondary. Their entries navigate to activity detail.
+- The goals widget sits beside recent activities on desktop and follows them on narrow screens. It can grow with the number of visible goals. Records are available from Statistics navigation.
+- Show goals for the current week, month, and year in that order. Show every weekly goal. The monthly preview shows up to three goals, with open goals before reached goals and the existing order within each group. Users can expand the remaining monthly goals.
+- Start the yearly section collapsed when the weekly rows, monthly preview, and yearly rows would total more than six. The toggle displays the number of yearly goals. Display visible goals by name without period headings. The expansion controls identify the hidden goals.
+- Skip empty periods. If all periods are empty, show a single empty state. The widget shows progress and links to the Goals page, where users can create goals and adjust manual progress one step at a time.
 - Manual goal controls apply the selected direction and amount through `GET /api/v1/goal/{id}/modify_amount?increase=…&amount=…`. Use the returned goal to update matching entries in the general, yearly, monthly, and weekly caches. A failed request preserves the previous progress and exposes an error.
 
 - Goal editing keeps the modal open with edits and an inline error when a field fails to save. Disable duplicate saves while pending. Save changed fields sequentially through the documented per-attribute endpoint and synchronize all matching goal caches from each response. On retry, submit only fields that have not already been saved; close after every changed field succeeds.

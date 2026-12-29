@@ -30,6 +30,16 @@ const goal: Goal = {
   current: 3, target: 10, progress: 0.3, reached: false,
   temporal_type: 'monthly', year: 2026, month: 11, constraints: {},
 };
+async function renderGoalsWidget(pinia: ReturnType<typeof createPinia>, locale: 'en' | 'de' = 'en') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/goals', name: 'goals', component: { render: () => null } }],
+  });
+  const app = createSSRApp(GoalsWidget).use(pinia).use(router).use(createAppI18n(locale));
+  await router.push('/goals');
+  return renderToString(app);
+}
+
 test('goal form offers Active Days as a metric', async () => {
   const app = createSSRApp(GoalCreateForm);
   app.use(createPinia());
@@ -50,10 +60,7 @@ test('active day goal card displays progress in days', async () => {
 test('dashboard goal widget displays active day units', async () => {
   const pinia = createPinia();
   useGoalStore(pinia).monthlyGoals = [goal];
-  const app = createSSRApp(GoalsWidget);
-  app.use(pinia);
-  app.use(createAppI18n());
-  const html = await renderToString(app);
+  const html = await renderGoalsWidget(pinia);
   expect(html).toContain('Stay active');
   expect(html).toMatch(/3 \/\s*10 days/);
 });
@@ -64,15 +71,53 @@ test('dashboard goal widget localizes progress and keeps the original goal names
     { ...goal, target: 1 },
     { ...goal, id: 'goal-2', aggregation: 'duration', current: 5400, target: 7200 },
   ];
-  const app = createSSRApp(GoalsWidget);
-  app.use(pinia);
-  app.use(createAppI18n('de'));
-
-  const html = await renderToString(app);
-  expect(html).toContain('Meine Ziele');
+  const html = await renderGoalsWidget(pinia, 'de');
+  expect(html).toContain('Aktuelle Ziele');
   expect(html).toContain('Stay active');
   expect(html).toMatch(/3 \/\s*1 Tag/);
   expect(html).toMatch(/1,5 \/\s*2,0 h/);
+});
+
+test('dashboard shows all weekly goals and prioritizes open monthly goals in the preview', async () => {
+  const pinia = createPinia();
+  const store = useGoalStore(pinia);
+  store.weeklyGoals = Array.from({ length: 7 }, (_, index) => ({
+    ...goal, id: `week-${index}`, name: `Weekly goal ${index}`, temporal_type: 'weekly',
+  }));
+  store.monthlyGoals = [
+    { ...goal, id: 'm1', name: 'First reached goal', reached: true },
+    { ...goal, id: 'm2', name: 'Second reached goal', reached: true },
+    { ...goal, id: 'm3', name: 'First open goal' },
+    { ...goal, id: 'm4', name: 'Second open goal' },
+  ];
+
+  const html = await renderGoalsWidget(pinia);
+  expect(html).toContain('Weekly goal 6');
+  expect(html).toContain('First reached goal');
+  expect(html).not.toContain('Second reached goal');
+  expect(html.indexOf('First open goal')).toBeLessThan(html.indexOf('Second open goal'));
+  expect(html.indexOf('Second open goal')).toBeLessThan(html.indexOf('First reached goal'));
+  expect(html).toContain('1 more monthly goal');
+  expect(html).not.toContain('This year');
+  expect(html).toContain('href="/goals"');
+});
+
+test('dashboard collapses the year only above six previewed goal rows', async () => {
+  const pinia = createPinia();
+  const store = useGoalStore(pinia);
+  store.weeklyGoals = [{ ...goal, id: 'week', temporal_type: 'weekly' }];
+  store.monthlyGoals = Array.from({ length: 6 }, (_, index) => ({ ...goal, id: `month-${index}` }));
+  store.yearlyGoals = [
+    { ...goal, id: 'year1', temporal_type: 'yearly' },
+    { ...goal, id: 'year2', temporal_type: 'yearly' },
+  ];
+
+  const expandedHtml = await renderGoalsWidget(pinia);
+  expect(expandedHtml).not.toMatch(/This week|This month|This year/);
+  expect(expandedHtml).not.toMatch(/aria-controls="[^"]+-yearly"/);
+  expect(expandedHtml).not.toMatch(/id="[^"]+-yearly"[^>]*display:none/);
+  store.weeklyGoals.push({ ...goal, id: 'week2', temporal_type: 'weekly' });
+  expect(await renderGoalsWidget(pinia)).toMatch(/aria-expanded="false"[^>]*>This year \(2\)/);
 });
 
 test('German goal cards localize progress and actions while preserving the saved name', async () => {

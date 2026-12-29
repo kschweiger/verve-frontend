@@ -16,7 +16,6 @@
 - Choose the saved `records_settings.default_activity_type` when valid, then the app default activity type, then the first available type. If no type exists, show an empty/error state instead of requesting mixed-type records.
 - Users can switch among concrete activity types on the page.
 - Settings saves the records default through `PATCH /api/v1/users/me/records_settings` and refreshes user settings after success.
-- These rules concern the Records page; the dashboard curated-records widget has its own existing behavior.
 
 ## Measurement Records
 

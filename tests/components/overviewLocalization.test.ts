@@ -29,7 +29,10 @@ async function renderGerman(view: Component): Promise<string> {
   const app = createSSRApp({ render: () => h(view) });
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
+    routes: [
+      { path: '/goals', name: 'goals', component: { render: () => null } },
+      { path: '/:pathMatch(.*)*', component: { render: () => null } },
+    ],
   });
 
   app.use(createPinia());
@@ -40,7 +43,11 @@ async function renderGerman(view: Component): Promise<string> {
 }
 
 test('renders the dashboard overview in the app language', async () => {
-  expect(await renderGerman(DashboardView)).toContain('Aktivitätsübersicht');
+  const html = await renderGerman(DashboardView);
+  expect(html).toContain('Aktivitätsübersicht');
+  expect(html).toMatch(/href="\/goals"[^>]*aria-label="Alle Ziele"/);
+  expect(html).toMatch(/href="\/activities"[^>]*aria-label="Alle anzeigen"/);
+  expect(html).not.toContain('Höhepunkte dieses Jahres');
 });
 
 test('renders the activity list heading in the app language', async () => {

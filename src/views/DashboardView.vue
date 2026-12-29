@@ -5,7 +5,6 @@ import AddActivityPanel from '@/components/dashboard/AddActivityPanel.vue';
 import DashboardOverviewStrip from '@/components/dashboard/DashboardOverviewStrip.vue';
 import ActivityGridWidget from '@/components/widgets/ActivityGridWidget.vue';
 import LastActivitiesWidget from '@/components/widgets/LastActivitiesWidget.vue';
-import HighlightsWidget from '@/components/widgets/HighlightsWidget.vue';
 import GoalsWidget from '@/components/widgets/GoalsWidget.vue';
 
 const userStore = useUserStore();
@@ -35,10 +34,7 @@ const { t } = useI18n();
             <LastActivitiesWidget />
           </div>
 
-          <div class="space-y-6">
-            <GoalsWidget />
-            <HighlightsWidget />
-          </div>
+          <GoalsWidget />
         </div>
       </div>
     </div>
